@@ -43,7 +43,7 @@ function nodo(tag, clase, texto) {
 const plural = (n, uno, varios) => n + ' ' + (n === 1 ? uno : varios);
 const suma = l => l.reduce((t, i) => t + i.personas, 0);
 const sumaVan = l => l.reduce((t, i) => t + i.van, 0);
-const enlace = i => new URL(`./#i=${i.id}&n=${i.personas}`, location.href.split('#')[0]).href;
+const enlace = i => new URL(`./?p=2#i=${i.id}&n=${i.personas}`, location.href.split('#')[0]).href;
 const situacion = i => i.estado === 'Sin respuesta' && !i.enviado ? 'Sin enviar' : i.estado;
 function mensaje(i) {
   const varios = i.personas > 1;
@@ -52,11 +52,11 @@ function mensaje(i) {
 }
 const whatsapp = i => 'https://wa.me/?text=' + encodeURIComponent(mensaje(i));
 
-// WhatsApp en Android no siempre arma la vista previa del link: ahí se comparte la foto con el mensaje.
+// WhatsApp en Android no siempre arma la vista previa del link: ahí se adjunta la misma portada que en iPhone sale en la tarjeta del link.
 // Se baja al abrir, porque compartir tiene que ocurrir en el mismo toque.
 let foto = null;
 if (/Android/.test(navigator.userAgent) && navigator.canShare) {
-  fetch('img/compartir.jpg').then(r => r.ok ? r.blob() : Promise.reject()).then(b => {
+  fetch('img/portada-link.jpg').then(r => r.ok ? r.blob() : Promise.reject()).then(b => {
     const f = new File([b], 'raul-90.jpg', { type: 'image/jpeg' });
     if (navigator.canShare({ files: [f], text: 'x' })) foto = f;
   }).catch(() => { /* sin foto: queda el enlace común de WhatsApp */ });
