@@ -2,7 +2,7 @@
 const C = window.CONFIG || {};
 const $ = id => document.getElementById(id);
 const F = $('ficha-form').elements;
-let invitados = [], abierto = null, personas = 1, pedido = 0;
+let invitados = [], abierto = null, personas = 1, van = 1, pedido = 0;
 
 // La clave llega una vez en el enlace privado (#clave=…) y queda en este teléfono.
 let clave = (location.hash.match(/^#clave=([0-9a-f]+)$/) || [])[1] || '';
@@ -35,7 +35,14 @@ function nodo(tag, clase, texto) {
 }
 const plural = (n, uno, varios) => n + ' ' + (n === 1 ? uno : varios);
 const suma = l => l.reduce((t, i) => t + i.personas, 0);
-const enlace = i => new URL('./#i=' + i.id, location.href.split('#')[0]).href;
+const sumaVan = l => l.reduce((t, i) => t + i.van, 0);
+const enlace = i => new URL(`./#i=${i.id}&n=${i.personas}`, location.href.split('#')[0]).href;
+const situacion = i => i.estado === 'Sin respuesta' && !i.enviado ? 'Sin enviar' : i.estado;
+function whatsapp(i) {
+  const varios = i.personas > 1;
+  return 'https://wa.me/?text=' + encodeURIComponent(`¡Hola, ${i.nombre}! Raúl cumple 90 años y quiere festejarlos con ${varios ? 'ustedes' : 'vos'}. `
+    + (varios ? `Esta es su invitación, para ${i.personas} personas: ` : 'Esta es tu invitación: ') + enlace(i));
+}
 
 function avisar(msg) { $('aviso').textContent = msg || ''; $('aviso').hidden = !msg; }
 
@@ -55,22 +62,21 @@ async function cargar() {
 }
 
 function pintar() {
-  const van = invitados.filter(i => i.estado === 'Confirmado');
+  const siVan = invitados.filter(i => i.estado === 'Confirmado');
   const faltan = invitados.filter(i => i.estado === 'Sin respuesta');
-  $('van').textContent = suma(van);
-  $('van-texto').textContent = suma(van) === 1 ? 'persona va' : 'personas van';
+  $('van').textContent = sumaVan(siVan);
+  $('van-texto').textContent = sumaVan(siVan) === 1 ? 'persona va' : 'personas van';
   $('resumen').textContent = invitados.length
     ? `De ${suma(invitados)} invitadas. ` + (faltan.length ? `Sin respuesta: ${suma(faltan)}.` : 'Ya respondieron todos.') : 'Todavía no invitaste a nadie.';
 
   const filtro = $('filtro').value;
   const orden = [...invitados].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
-  const visibles = orden.filter(i => !filtro || i.estado === filtro);
+  const visibles = orden.filter(i => !filtro || i.estado === filtro || situacion(i) === filtro);
   $('lista').replaceChildren(...visibles.map(i => {
     const li = nodo('li'), b = nodo('button', 'persona');
     b.append(nodo('b', '', i.nombre));
     const s = nodo('small');
-    const estado = i.estado === 'Sin respuesta' && !i.enviado ? 'Sin enviar' : i.estado;
-    s.append(nodo('span', i.estado.split(' ')[0], estado), ' · ' + plural(i.personas, 'persona', 'personas'));
+    s.append(nodo('span', i.estado.split(' ')[0], situacion(i)), ' · ' + (i.estado === 'Confirmado' && i.personas > 1 ? `van ${i.van} de ${i.personas}` : plural(i.personas, 'persona', 'personas')));
     b.append(s);
     const comida = [...i.dieta, i.detalle].filter(Boolean).join(', ');
     if (comida) b.append(nodo('small', '', 'Comida: ' + comida));
@@ -78,14 +84,15 @@ function pintar() {
     b.onclick = () => abrir(i, 'datos');
     li.append(b);
     if (i.estado === 'Sin respuesta') {
-      const m = nodo('button', 'mandar', i.enviado ? 'Reenviar' : 'Enviar');
+      const m = nodo('a', 'mandar', i.enviado ? 'Reenviar' : 'Enviar');
+      m.href = whatsapp(i); m.target = '_blank'; m.rel = 'noopener';
       m.setAttribute('aria-label', m.textContent + ' invitación a ' + i.nombre);
-      m.onclick = () => abrir(i, 'enviar');
+      m.onclick = () => marcarEnviado(i);
       li.append(m);
     }
     return li;
   }));
-  if (!visibles.length) $('lista').append(nodo('li', 'vacio', filtro ? 'No hay invitados en este estado.' : 'Tocá «Enviar invitación» para sumar al primero.'));
+  if (!visibles.length) $('lista').append(nodo('li', 'vacio', filtro ? 'No hay invitados en este estado.' : 'Tocá «Cargar lista de invitados» para empezar.'));
 
   const conDieta = orden.filter(i => i.estado === 'Confirmado');
   const grupos = new Map();
@@ -108,6 +115,11 @@ function pintarPersonas() {
   $('personas').textContent = personas;
   $('menos').disabled = personas <= 1;
   $('mas').disabled = personas >= 20;
+  van = Math.min(van, personas);
+  $('campo-van').hidden = !abierto || personas < 2 || F.estado.value !== 'Confirmado';
+  $('van-n').textContent = van;
+  $('van-menos').disabled = van <= 1;
+  $('van-mas').disabled = van >= personas;
 }
 
 function abrir(i, paso) {
@@ -121,14 +133,14 @@ function abrir(i, paso) {
     F.nombre.value = i ? i.nombre : '';
     F.estado.value = i ? i.estado : 'Sin respuesta';
     personas = i ? i.personas : 1;
-    $('campo-estado').hidden = $('borrar').hidden = !i;
+    van = i && i.van || personas;
+    $('campo-estado').hidden = $('borrar').hidden = $('ver-link').hidden = !i;
     $('guardar').textContent = i ? 'Guardar cambios' : 'Crear link';
     pintarPersonas();
   } else {
     $('ficha-titulo').textContent = i.nombre;
     $('copiar').textContent = 'Copiar link';
-    const [con, tu] = i.personas > 1 ? ['ustedes', 'su'] : ['vos', 'tu'];
-    $('whatsapp').href = 'https://wa.me/?text=' + encodeURIComponent(`¡Hola, ${i.nombre}! Raúl cumple 90 años y quiere festejarlos con ${con}. Esta es ${tu} invitación: ${enlace(i)}`);
+    $('whatsapp').href = whatsapp(i);
   }
   if (!$('ficha').open) $('ficha').showModal();
   if (datos && !i) F.nombre.focus();
@@ -154,7 +166,7 @@ $('ficha-form').onsubmit = e => {
   if ($('guardar').disabled || $('paso-datos').hidden) return;
   if (!nombre) { $('error').textContent = 'Escribí el nombre.'; F.nombre.focus(); return; }
   ocupado($('guardar'), async () => {
-    const j = await api('guardar', { id: i ? i.id : '', nombre, personas, estado: F.estado.value });
+    const j = await api('guardar', { id: i ? i.id : '', nombre, personas, van, estado: F.estado.value });
     reemplazar(j.invitado);
     if (i) $('ficha').close(); else abrir(j.invitado, 'enviar');
   });
@@ -170,20 +182,71 @@ $('borrar').onclick = () => {
     $('ficha').close();
   });
 };
-async function marcarEnviado() {
-  const i = abierto;
+async function marcarEnviado(i) {
   try { reemplazar((await api('enviado', { id: i.id })).invitado); }
   catch { avisar('No se pudo anotar como enviada la invitación de ' + i.nombre + '.'); }
 }
-$('whatsapp').onclick = marcarEnviado;
+$('whatsapp').onclick = () => marcarEnviado(abierto);
+$('ver-link').onclick = () => abrir(abierto, 'enviar');
 $('copiar').onclick = async () => {
-  try { await navigator.clipboard.writeText(enlace(abierto)); $('copiar').textContent = 'Link copiado'; marcarEnviado(); }
+  try { await navigator.clipboard.writeText(enlace(abierto)); $('copiar').textContent = 'Link copiado'; marcarEnviado(abierto); }
   catch { prompt('Copiá este link:', enlace(abierto)); }
 };
 $('cerrar').onclick = () => $('ficha').close();
 $('nueva').onclick = () => abrir(null, 'datos');
 $('menos').onclick = () => { personas--; pintarPersonas(); };
-$('mas').onclick = () => { personas++; pintarPersonas(); };
+$('mas').onclick = () => { if (van === personas) van++; personas++; pintarPersonas(); };
+$('van-menos').onclick = () => { van--; pintarPersonas(); };
+$('van-mas').onclick = () => { van++; pintarPersonas(); };
+F.estado.onchange = pintarPersonas;
+
+// ---------- Carga de la lista: "Marta y Luis, 2" por renglón (también sirve pegar dos columnas de Excel)
+function leerLista(texto) {
+  const vistos = new Set(invitados.map(i => i.nombre.toLowerCase()));
+  return texto.split('\n').map(r => r.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, '').trim()).filter(Boolean).map(r => {
+    const m = r.match(/^(.*?)[\s,;:(–-]+(\d+)\s*(?:personas?|pers\.?)?\)?$/i);
+    const i = { nombre: (m ? m[1] : r).trim().slice(0, 100), personas: m ? Number(m[2]) : 1 };
+    if (!i.nombre || /^\d+$/.test(i.nombre)) i.problema = 'falta el nombre';
+    else if (i.personas < 1 || i.personas > 20) i.problema = 'cantidad de 1 a 20';
+    else if (vistos.has(i.nombre.toLowerCase())) i.problema = 'ya está en la lista';
+    vistos.add(i.nombre.toLowerCase());
+    return i;
+  });
+}
+function previsualizar() {
+  const lista = leerLista($('texto').value), bien = lista.filter(i => !i.problema);
+  $('carga-total').textContent = lista.length ? `${plural(bien.length, 'invitación', 'invitaciones')} para ${plural(suma(bien), 'persona', 'personas')}` : '';
+  $('carga-previa').replaceChildren(...lista.map(i => {
+    const li = nodo('li');
+    li.append(nodo('b', '', i.nombre), nodo('span', i.problema ? 'mal' : '', i.problema || plural(i.personas, 'persona', 'personas')));
+    return li;
+  }));
+  $('carga-guardar').disabled = !bien.length;
+  return bien;
+}
+$('cargar').onclick = () => { $('carga-error').textContent = ''; previsualizar(); $('carga').showModal(); };
+$('texto').oninput = previsualizar;
+$('carga-cerrar').onclick = () => $('carga').close();
+$('carga-form').onsubmit = async e => {
+  e.preventDefault();
+  const lista = previsualizar();
+  if (!lista.length) return;
+  $('carga-guardar').disabled = true;
+  $('carga-guardar').textContent = 'Cargando…';
+  $('carga-error').textContent = '';
+  try {
+    const j = await api('cargar', { lista: lista.map(({ nombre, personas }) => ({ nombre, personas })) });
+    pedido++;
+    invitados = j.invitados;
+    $('texto').value = '';
+    $('filtro').value = 'Sin enviar';
+    pintar();
+    $('carga').close();
+  } catch (err) {
+    $('carga-error').textContent = err.mensaje || 'No se pudo cargar. Revisá la conexión y probá otra vez: no se duplica nada.';
+    $('carga-guardar').disabled = false;
+  } finally { $('carga-guardar').textContent = 'Cargar'; }
+};
 $('filtro').onchange = pintar;
 document.querySelectorAll('.solapas button').forEach(b => {
   b.onclick = () => document.querySelectorAll('.solapas button').forEach(x => {

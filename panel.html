@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@700&family=Lora:wght@400;600&family=Playfair+Display:wght@700;900&display=swap">
-<link rel="stylesheet" href="panel.css">
+<link rel="stylesheet" href="panel.css?v=2">
 </head>
 <body>
 <header>
@@ -29,8 +29,9 @@
     <button data-vista="musica" aria-pressed="false">Música</button>
   </nav>
   <section id="invitados">
+    <button class="secundario" id="cargar">Cargar lista de invitados</button>
     <label class="filtro"><span>Mostrar</span>
-      <select id="filtro"><option value="">Todos</option><option>Confirmado</option><option>Sin respuesta</option><option>No va</option></select></label>
+      <select id="filtro"><option value="">Todos</option><option>Sin enviar</option><option>Confirmado</option><option>Sin respuesta</option><option>No va</option></select></label>
     <ul id="lista"></ul>
   </section>
   <section id="comida" hidden></section>
@@ -46,8 +47,11 @@
         <div><button type="button" id="menos" aria-label="Una menos">−</button><output id="personas" aria-labelledby="et-personas">1</output><button type="button" id="mas" aria-label="Una más">+</button></div></div>
       <label class="campo" id="campo-estado"><span>Estado</span>
         <select name="estado"><option>Sin respuesta</option><option>Confirmado</option><option>No va</option></select></label>
+      <div class="cantidad" id="campo-van"><span id="et-van">¿Cuántas van?</span>
+        <div><button type="button" id="van-menos" aria-label="Va una menos">−</button><output id="van-n" aria-labelledby="et-van">1</output><button type="button" id="van-mas" aria-label="Va una más">+</button></div></div>
       <p class="error" id="error" role="alert"></p>
       <button class="principal" id="guardar" type="submit"></button>
+      <button class="secundario" id="ver-link" type="button">Enviar o copiar link</button>
       <button class="peligro" id="borrar" type="button">Quitar de la lista</button>
     </div>
     <div id="paso-enviar">
@@ -58,7 +62,19 @@
     <button class="cerrar" id="cerrar" type="button">Cerrar</button>
   </form>
 </dialog>
-<script src="config.js"></script>
-<script src="panel.js"></script>
+<dialog id="carga" aria-labelledby="carga-titulo">
+  <form id="carga-form" novalidate>
+    <h2 id="carga-titulo">Cargar lista</h2>
+    <p id="carga-ayuda">Escribí o pegá un invitado por renglón, con la cantidad de personas al final.</p>
+    <label class="campo"><span>Invitados</span><textarea id="texto" rows="7" autocomplete="off" aria-describedby="carga-ayuda" placeholder="Marta y Luis, 2&#10;Tío Jorge, 1&#10;Familia Pérez, 4"></textarea></label>
+    <p id="carga-total" class="carga-total" role="status"></p>
+    <ul id="carga-previa"></ul>
+    <p class="error" id="carga-error" role="alert"></p>
+    <button class="principal" id="carga-guardar" type="submit">Cargar</button>
+    <button class="cerrar" id="carga-cerrar" type="button">Cerrar</button>
+  </form>
+</dialog>
+<script src="config.js?v=2"></script>
+<script src="panel.js?v=2"></script>
 </body>
 </html>

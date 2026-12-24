@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Lora:wght@400;600&family=Playfair+Display:ital,wght@0,700;0,900;1,500&display=swap">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
 <main>
@@ -105,9 +105,13 @@
   <article class="pasaje" id="tarjeta-form">
     <h2>¿Me acompañás en este viaje?</h2>
     <svg class="escena " viewBox="0 0 320 230" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Una locomotora con el número 90 al frente llega bajo una guirnalda de banderines"><rect x="-40" width="400" height="230" fill="#3560ae"/><circle cx="160" cy="120" r="104" fill="#4a74c0"/><g class="humo" fill="#fffaf0"><circle cx="106" cy="176" r="24"/><circle cx="78" cy="194" r="28"/><circle cx="42" cy="206" r="26"/><circle cx="214" cy="176" r="24"/><circle cx="242" cy="194" r="28"/><circle cx="278" cy="206" r="26"/></g><path d="M-40 10q200 58 400 0" fill="none" stroke="#f5eddc" stroke-width="2.5"/><path d="M-14 18l22 5-9 22z" fill="#c02a27"/><path d="M18 26l22 4-9 22z" fill="#f5eddc"/><path d="M50 32l22 3-9 22z" fill="#f3cf8e"/><path d="M82 36l22 2-9 22z" fill="#c02a27"/><path d="M114 39l22 1-9 22z" fill="#f5eddc"/><path d="M148 40l22 0-9 22z" fill="#f3cf8e"/><path d="M182 40l22 -1-9 22z" fill="#c02a27"/><path d="M214 38l22 -2-9 22z" fill="#f5eddc"/><path d="M246 34l22 -3-9 22z" fill="#f3cf8e"/><path d="M278 28l22 -4-9 22z" fill="#c02a27"/><path d="M310 21l22 -5-9 22z" fill="#f5eddc"/><path d="M112 230 142 196h36l30 34z" fill="#8a7350"/><path d="M128 230l18-34M192 230l-18-34" stroke="#272b38" stroke-width="4"/><path d="M144 78V60h-6v-8h44v8h-6v18z" fill="#272b38"/><rect x="104" y="104" width="112" height="76" rx="8" fill="#1f3c7b"/><circle cx="160" cy="122" r="50" fill="#272b38"/><circle cx="160" cy="122" r="43" fill="#c02a27"/><circle cx="160" cy="122" r="34" fill="#f5eddc"/><text x="160" y="137" text-anchor="middle" class="noventa" fill="#1f3c7b">90</text><rect x="98" y="168" width="124" height="14" rx="3" fill="#c02a27"/><circle cx="113" cy="156" r="9" fill="#fff3d0" stroke="#b9ab8c" stroke-width="3"/><circle cx="207" cy="156" r="9" fill="#fff3d0" stroke="#b9ab8c" stroke-width="3"/><path d="M112 182h96l-14 28h-68z" fill="#272b38"/><path d="M134 182l4 28M152 182l2 28M168 182l-2 28M186 182l-4 28" stroke="#f5eddc" stroke-width="3"/></svg>
-    <p class="texto">Llegar a la estación 90 es una alegría enorme, y quiero celebrarla con la gente que hizo tan lindo el recorrido. Tenerte a bordo va a ser mi mejor regalo.</p>
+    <p class="texto">Llegar a la estación 90 es una alegría enorme<span class="largo">, y quiero celebrarla con la gente que hizo tan lindo el recorrido</span>. Tenerte a bordo va a ser mi mejor regalo.</p>
     <p class="firma">Raúl</p>
     <p class="texto">Por favor, confirmanos <strong>antes del 31&nbsp;de&nbsp;diciembre</strong>.</p>
+    <fieldset id="cuantos" hidden>
+      <legend id="cuantos-texto"></legend>
+      <div class="botones" id="botones"></div>
+    </fieldset>
     <p class="error" id="error" role="alert"></p>
     <button class="boton principal" id="enviar" type="submit">Confirmo, ¡subo al tren!</button>
     <a class="boton" id="whatsapp" target="_blank" rel="noopener" hidden>Confirmar por WhatsApp</a>
@@ -124,7 +128,7 @@
 </form>
 
 </main>
-<script src="config.js"></script>
-<script src="app.js"></script>
+<script src="config.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>
