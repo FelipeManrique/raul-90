@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Panel · Raúl 90</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1f3c7b">
+<link rel="icon" href="img/icono.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@700&family=Lora:wght@400;600&family=Playfair+Display:wght@700;900&display=swap">
+<link rel="stylesheet" href="panel.css">
+</head>
+<body>
+<header>
+  <div class="tope"><h1>Pasajeros de Raúl</h1><a href="./" target="_blank" rel="noopener">Ver invitación</a></div>
+  <p class="van"><strong id="van">–</strong> <span id="van-texto">personas van</span></p>
+  <p id="resumen" class="resumen"></p>
+  <button class="principal" id="nueva">Enviar invitación</button>
+</header>
+<main>
+  <p id="aviso" class="aviso" role="status">Cargando…</p>
+  <nav class="solapas" aria-label="Secciones">
+    <button data-vista="invitados" aria-pressed="true">Invitados</button>
+    <button data-vista="comida" aria-pressed="false">Comida</button>
+    <button data-vista="musica" aria-pressed="false">Música</button>
+  </nav>
+  <section id="invitados">
+    <label class="filtro"><span>Mostrar</span>
+      <select id="filtro"><option value="">Todos</option><option>Confirmado</option><option>Sin respuesta</option><option>No va</option></select></label>
+    <ul id="lista"></ul>
+  </section>
+  <section id="comida" hidden></section>
+  <section id="musica" hidden></section>
+</main>
+
+<dialog id="ficha" aria-labelledby="ficha-titulo">
+  <form id="ficha-form" novalidate>
+    <h2 id="ficha-titulo"></h2>
+    <div id="paso-datos">
+      <label class="campo"><span>¿A quién invitás?</span><input name="nombre" maxlength="100" autocomplete="off" placeholder="Marta y Luis"></label>
+      <div class="cantidad"><span id="et-personas">¿Cuántas personas son?</span>
+        <div><button type="button" id="menos" aria-label="Una menos">−</button><output id="personas" aria-labelledby="et-personas">1</output><button type="button" id="mas" aria-label="Una más">+</button></div></div>
+      <label class="campo" id="campo-estado"><span>Estado</span>
+        <select name="estado"><option>Sin respuesta</option><option>Confirmado</option><option>No va</option></select></label>
+      <p class="error" id="error" role="alert"></p>
+      <button class="principal" id="guardar" type="submit"></button>
+      <button class="peligro" id="borrar" type="button">Quitar de la lista</button>
+    </div>
+    <div id="paso-enviar">
+      <p>El link es solo para esta invitación. Quien lo reciba no puede ver este panel.</p>
+      <a class="principal" id="whatsapp" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+      <button class="secundario" id="copiar" type="button">Copiar link</button>
+    </div>
+    <button class="cerrar" id="cerrar" type="button">Cerrar</button>
+  </form>
+</dialog>
+<script src="config.js"></script>
+<script src="panel.js"></script>
+</body>
+</html>

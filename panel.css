@@ -1,0 +1,53 @@
+:root{--azul:#1f3c7b;--crema:#f5eddc;--rojo:#c02a27;--tinta:#272b38;--gris:#665d4c;--hilo:#cfc3a8;--papel:#fffaf0;--verde:#2f6b45;
+--titulo:"Playfair Display",Georgia,serif;--cuerpo:Lora,Georgia,serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{background:var(--crema);-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--tinta);font:400 17px/1.45 var(--cuerpo)}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+button,input,select{font:inherit;color:inherit}
+button,select{cursor:pointer}
+header,main{padding-left:max(16px,calc(50vw - 280px));padding-right:max(16px,calc(50vw - 280px))}
+header{background:var(--azul);color:#fff;padding-top:max(16px,env(safe-area-inset-top));padding-bottom:20px;border-bottom:4px solid var(--rojo)}
+.tope{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font:700 20px/1.2 var(--titulo)}
+.tope a{color:#dbe4fa;font-size:15px;padding:12px 0}
+.van{display:flex;align-items:baseline;gap:10px;margin-top:6px;font-size:20px}
+.van strong{font:900 60px/1 var(--titulo);font-variant-numeric:lining-nums}
+.resumen{color:#dbe4fa;margin-top:4px}
+.principal,.secundario,.peligro,.cerrar{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin-top:16px;padding:8px 16px;border:2px solid var(--azul);border-radius:10px;font-weight:600;font-size:18px;text-decoration:none}
+.principal{background:var(--azul);color:#fff}
+header .principal{background:var(--crema);border-color:var(--crema);color:var(--azul)}
+.secundario{background:transparent;color:var(--azul)}
+.peligro,.cerrar{border-color:transparent;background:transparent;margin-top:6px}
+.peligro{color:var(--rojo)}.cerrar{color:var(--gris)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--rojo);outline-offset:2px}header :focus-visible{outline-color:#fff}
+main{padding-top:14px;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+.aviso{margin-bottom:12px;padding:12px 14px;border:1.5px solid var(--hilo);border-radius:10px;background:var(--papel)}
+.solapas{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:2px solid var(--hilo)}
+.solapas button{min-height:48px;border:0;border-bottom:4px solid transparent;margin-bottom:-2px;background:none;color:var(--gris);font-weight:600}
+.solapas [aria-pressed=true]{color:var(--azul);border-color:var(--rojo)}
+.filtro{display:flex;align-items:center;gap:10px;margin:14px 0 4px}
+select,.campo input{min-height:48px;padding:8px 12px;border:1.5px solid #8d8062;border-radius:10px;background:var(--papel)}
+.filtro select{flex:1}
+#lista li{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--hilo)}
+.persona{flex:1;min-width:0;padding:13px 0;border:0;background:none;text-align:left;overflow-wrap:anywhere}
+.persona b{display:block;font-weight:600;font-size:18px}
+.persona small{display:block;font-size:15px;color:var(--gris)}
+.persona .Confirmado{color:var(--verde);font-weight:600}.persona .No{color:var(--rojo);font-weight:600}
+.mandar{flex:none;min-height:44px;padding:0 14px;border:1.5px solid var(--azul);border-radius:9px;background:none;color:var(--azul);font-weight:600;font-size:16px}
+.vacio{padding:28px 0;color:var(--gris)}
+.grupo{padding:14px 0;border-bottom:1px solid var(--hilo);overflow-wrap:anywhere}
+.grupo h3{font:600 18px/1.3 var(--cuerpo);color:var(--azul)}
+dialog{width:min(480px,100%);max-width:none;max-height:92dvh;margin:auto auto 0;padding:24px 20px calc(16px + env(safe-area-inset-bottom));border:0;border-radius:18px 18px 0 0;background:var(--crema);color:inherit;overflow:auto}
+dialog::backdrop{background:rgb(15 25 55/.6)}
+@media (min-width:600px){dialog{margin:auto;border-radius:18px}}
+h2{font:900 28px/1.15 var(--titulo);color:var(--azul);margin-bottom:12px;overflow-wrap:anywhere}
+.campo{display:block;margin-top:16px}.campo span,.cantidad>span{font-weight:600}
+.campo input,.campo select{display:block;width:100%;margin-top:6px}
+::placeholder{color:#756b58;opacity:1}
+.cantidad{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px}
+.cantidad>div{display:flex;align-items:center;gap:4px}
+.cantidad button{width:46px;height:46px;border:1.5px solid var(--azul);border-radius:50%;background:var(--papel);color:var(--azul);font-size:22px;font-weight:600}
+output{min-width:36px;text-align:center;font:700 24px/1 var(--titulo);font-variant-numeric:lining-nums}
+.error{color:var(--rojo);font-weight:600;margin-top:12px}.error:empty{display:none}

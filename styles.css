@@ -1,0 +1,101 @@
+:root{--azul:#1f3c7b;--crema:#f5eddc;--rojo:#c02a27;--tinta:#272b38;--gris:#665d4c;--hilo:#b9ab8c;--papel:#fffaf0;
+--titulo:"Playfair Display",Georgia,serif;--cuerpo:Lora,Georgia,serif;--maquina:"Courier Prime","Courier New",monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--azul);-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--tinta);font:400 18px/1.5 var(--cuerpo)}
+main{max-width:540px;margin:auto;padding:max(20px,env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
+p,h1,h2,h3,ol,dl,dd,fieldset{margin:0;padding:0;border:0}
+[hidden]{display:none!important}
+.oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+.pantalla{min-height:100svh;display:flex;flex-direction:column;padding:10px 0}
+.portada{padding-top:0}
+.linea{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding-bottom:10px;margin-bottom:16px;border-bottom:3px solid var(--rojo);font:400 12px/1.3 var(--maquina);text-transform:uppercase;white-space:nowrap;color:#c9d5f3}
+.linea b{color:#fff}
+
+.pasaje{position:relative;background:var(--crema);border-radius:16px;padding:26px 22px}
+.serie,.rotulo,.pie{font:700 13px/1.35 var(--maquina);text-transform:uppercase;letter-spacing:.07em}
+.serie{display:flex;justify-content:space-between;gap:10px;color:var(--rojo);font-size:12px;letter-spacing:.04em}
+.rotulo{color:var(--gris)}
+h1,h2,h3,.lugar,.fecha{font-family:var(--titulo);color:var(--azul);line-height:1.12;text-wrap:balance}
+h1{font-size:clamp(28px,10.8vw,54px);font-weight:900;margin-top:16px;letter-spacing:-.01em;white-space:nowrap}
+h2{font-size:36px;font-weight:900}
+h3,.lugar,.fecha{font-size:25px;font-weight:700}
+.bajada{font:italic 500 clamp(14px,5vw,27px)/1.25 var(--titulo);color:var(--rojo)}
+.foto{display:block;width:100%;height:auto;border-radius:12px;margin:16px 0}
+.texto{margin-top:10px;text-wrap:pretty}
+.corte{border-top:2px dashed var(--hilo);margin:24px 0 18px;position:relative}
+.corte::before,.corte::after{content:"";position:absolute;top:-15px;width:28px;height:28px;border-radius:50%;background:var(--azul)}
+.corte::before{left:-36px}.corte::after{right:-36px}
+.paradas{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px;font-size:16px;line-height:1.35}
+.paradas>div{border-left:3px solid var(--rojo);padding-left:10px}
+.paradas .rotulo{letter-spacing:0}
+.paradas .lugar{margin:4px 0}
+.pie{color:var(--rojo);text-transform:none;letter-spacing:0;text-align:center;margin-top:20px}
+@media (max-width:479px){.punto{display:none}.renglon{display:block}.linea{font-size:min(12px,3.2vw)}h1{font-size:min(40px,calc((100vw - 76px)*.135))}.serie{font-size:min(12px,3.1vw);letter-spacing:0}}
+.subir{display:flex;justify-content:center;align-items:center;gap:8px;min-height:56px;margin-top:12px;color:#fff;font-weight:600;font-size:19px;text-decoration:none}
+.subir svg{width:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* El recorrido es una vía: riel punteado entre dos estaciones */
+.recorrido{list-style:none;margin-top:26px}
+.recorrido li{position:relative;padding:0 0 34px 34px}
+.recorrido li:last-child{padding-bottom:0}
+.recorrido li::before{content:"";position:absolute;left:0;top:0;width:18px;height:18px;border-radius:50%;border:4px solid var(--rojo);background:var(--crema);z-index:1}
+.recorrido li:first-child::after{content:"";position:absolute;left:5px;top:18px;bottom:0;width:8px;background:repeating-linear-gradient(var(--hilo) 0 3px,transparent 3px 10px)}
+.recorrido h3{margin:4px 0}
+
+.boton{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;margin-top:18px;padding:10px 16px;border:2px solid var(--azul);border-radius:10px;background:transparent;color:var(--azul);font:600 18px/1.25 var(--cuerpo);text-align:center;text-decoration:none;cursor:pointer}
+.boton.principal,#playlist{background:var(--azul);color:#fff}
+.boton:active{transform:translateY(1px)}
+.boton:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:3px solid var(--rojo);outline-offset:3px}
+.subir:focus-visible{outline-color:#fff}
+#tarjeta-ok:focus{outline:none}
+
+.opciones{display:grid;gap:10px;margin-top:20px}
+.campo>span{font-weight:600}
+.opciones label{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 14px;border:1.5px solid var(--hilo);border-radius:10px;background:var(--papel);cursor:pointer}
+.opciones label:has(:checked){border-color:var(--azul);box-shadow:inset 0 0 0 1px var(--azul)}
+.opciones input{width:22px;height:22px;margin:0;accent-color:var(--azul);flex:none}
+.campo{display:block;margin-top:20px}
+.campo input,.campo textarea{display:block;width:100%;margin-top:8px;padding:13px 14px;border:1.5px solid #8d8062;border-radius:10px;background:var(--papel);color:var(--tinta);font:400 18px/1.4 var(--cuerpo);resize:vertical}
+::placeholder{color:#756b58;opacity:1}
+.aviso{margin-top:18px;padding:14px;border:1.5px dashed var(--hilo);border-radius:10px;color:var(--gris)}
+.error{color:var(--rojo);font-weight:600;margin-top:14px}
+.error:empty{display:none}
+
+.firma{margin:8px 0 22px;font:italic 500 30px/1.2 var(--titulo);color:var(--rojo)}
+#resumen:empty{display:none}
+.sello{display:inline-block;margin:6px 0 22px;padding:8px 14px 5px;border:3px solid var(--rojo);border-radius:8px;color:var(--rojo);font:700 22px/1.2 var(--maquina);text-transform:uppercase;letter-spacing:.08em;transform:rotate(-4deg)}
+#resumen{margin-top:20px;border-top:2px dashed var(--hilo);padding-top:16px}
+#resumen dt{font:700 13px/1.35 var(--maquina);text-transform:uppercase;letter-spacing:.07em;color:var(--gris)}
+#resumen dd{margin-bottom:12px;overflow-wrap:anywhere}
+@media (prefers-reduced-motion:no-preference){.listo .sello{animation:sellar .35s ease-out}@keyframes sellar{from{opacity:0;transform:rotate(-4deg) scale(1.7)}}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Cada pasaje llena la pantalla: la escena absorbe el alto que sobra */
+.pantalla:not(.portada)>.pasaje{flex:1;display:flex;flex-direction:column}
+.pantalla:not(.portada) h2{font-size:clamp(29px,9vw,38px)}
+.escena,.foto-ok{display:block;width:100%;flex:1 1 150px;min-height:150px;max-height:440px;margin-top:14px;border-radius:12px;overflow:hidden}
+#llegar .escena{flex-basis:130px;min-height:130px}
+.noventa{font:900 42px var(--titulo);font-variant-numeric:lining-nums}
+.recorrido{margin-top:18px}
+.recorrido li{padding-bottom:22px}
+.recorrido .boton{margin-top:10px;min-height:48px}
+.opciones{grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.opciones label{gap:8px;padding:6px 10px;min-height:48px;font-size:16px}
+#comida .campo{margin-top:14px}
+.km{margin-top:auto;padding-top:20px}
+.km svg{display:block;width:100%}
+.km p{display:flex;justify-content:space-between;font:700 13px/1.2 var(--maquina);color:var(--gris)}
+.foto-ok{position:relative;flex-basis:240px;overflow:visible;margin:0 0 24px}
+.foto-ok img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;border-radius:12px}
+.foto-ok .sello{position:absolute;right:8px;bottom:-16px;margin:0;background:var(--crema)}
+.firma{margin-bottom:12px}
+@media (max-width:345px){.opciones{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:no-preference){
+.disco{transform-box:fill-box;transform-origin:center;animation:girar 5s linear infinite}
+.notas{animation:flotar 3s ease-in-out infinite alternate}
+@keyframes girar{to{transform:rotate(360deg)}}
+@keyframes flotar{to{transform:translateY(-7px)}}
+}
