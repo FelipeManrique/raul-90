@@ -11,8 +11,15 @@ try {
   else clave = localStorage.getItem('raul90-clave') || '';
 } catch { /* sin memoria: hay que entrar siempre con el enlace privado */ }
 
+// En iPhone la app instalada no comparte memoria con Safari: se guarda la dirección actual,
+// así que tiene que llevar la clave y no puede mandar el manifiesto (abriría sin ella).
+if (/iPhone|iPad|iPod/.test(navigator.userAgent)) {
+  $('manifiesto').remove();
+  if (clave && !location.hash) history.replaceState(null, '', '#clave=' + clave);
+}
+
 const MENSAJES = {
-  clave: 'Este panel es privado. Abrilo con tu enlace de acceso.',
+  clave: 'Este panel es privado.',
   lleno: 'La lista llegó al máximo de 400 invitaciones.',
   no_existe: 'Esa invitación ya no está en la lista. Actualizá la página.'
 };
@@ -38,16 +45,38 @@ const suma = l => l.reduce((t, i) => t + i.personas, 0);
 const sumaVan = l => l.reduce((t, i) => t + i.van, 0);
 const enlace = i => new URL(`./#i=${i.id}&n=${i.personas}`, location.href.split('#')[0]).href;
 const situacion = i => i.estado === 'Sin respuesta' && !i.enviado ? 'Sin enviar' : i.estado;
-function whatsapp(i) {
+function mensaje(i) {
   const varios = i.personas > 1;
-  return 'https://wa.me/?text=' + encodeURIComponent(`¡Hola, ${i.nombre}! Raúl cumple 90 años y quiere festejarlos con ${varios ? 'ustedes' : 'vos'}. `
-    + (varios ? `Esta es su invitación, para ${i.personas} personas: ` : 'Esta es tu invitación: ') + enlace(i));
+  return `¡Hola, ${i.nombre}! Raúl cumple 90 años y quiere festejarlos con ${varios ? 'ustedes' : 'vos'}. `
+    + (varios ? `Esta es su invitación, para ${i.personas} personas: ` : 'Esta es tu invitación: ') + enlace(i);
+}
+const whatsapp = i => 'https://wa.me/?text=' + encodeURIComponent(mensaje(i));
+
+// WhatsApp en Android no siempre arma la vista previa del link: ahí se comparte la foto con el mensaje.
+// Se baja al abrir, porque compartir tiene que ocurrir en el mismo toque.
+let foto = null;
+if (/Android/.test(navigator.userAgent) && navigator.canShare) {
+  fetch('img/compartir.jpg').then(r => r.ok ? r.blob() : Promise.reject()).then(b => {
+    const f = new File([b], 'raul-90.jpg', { type: 'image/jpeg' });
+    if (navigator.canShare({ files: [f], text: 'x' })) foto = f;
+  }).catch(() => { /* sin foto: queda el enlace común de WhatsApp */ });
+}
+async function enviar(e, i) {
+  if (!foto) return marcarEnviado(i);
+  e.preventDefault();
+  try { await navigator.share({ files: [foto], text: mensaje(i) }); }
+  catch (err) {
+    if (err.name !== 'AbortError') avisar('No se pudo abrir el menú para compartir. Tocá el nombre y usá «Enviar o copiar link».');
+    return; // canceló: no se marca como enviada
+  }
+  marcarEnviado(i);
 }
 
 function avisar(msg) { $('aviso').textContent = msg || ''; $('aviso').hidden = !msg; }
 
 async function cargar() {
   if (!C.BACKEND_URL) return avisar('El panel todavía no está conectado a la planilla.');
+  $('entrar').hidden = !!clave;
   if (!clave) return avisar(MENSAJES.clave);
   const n = ++pedido;
   try {
@@ -57,6 +86,7 @@ async function cargar() {
     avisar('');
     pintar();
   } catch (e) {
+    if (e.message === 'clave') $('entrar').hidden = false;
     if (n === pedido) avisar(e.mensaje || 'No se pudo actualizar la lista. Revisá la conexión.');
   }
 }
@@ -87,7 +117,7 @@ function pintar() {
       const m = nodo('a', 'mandar', i.enviado ? 'Reenviar' : 'Enviar');
       m.href = whatsapp(i); m.target = '_blank'; m.rel = 'noopener';
       m.setAttribute('aria-label', m.textContent + ' invitación a ' + i.nombre);
-      m.onclick = () => marcarEnviado(i);
+      m.onclick = e => enviar(e, i);
       li.append(m);
     }
     return li;
@@ -186,7 +216,7 @@ async function marcarEnviado(i) {
   try { reemplazar((await api('enviado', { id: i.id })).invitado); }
   catch { avisar('No se pudo anotar como enviada la invitación de ' + i.nombre + '.'); }
 }
-$('whatsapp').onclick = () => marcarEnviado(abierto);
+$('whatsapp').onclick = e => enviar(e, abierto);
 $('ver-link').onclick = () => abrir(abierto, 'enviar');
 $('copiar').onclick = async () => {
   try { await navigator.clipboard.writeText(enlace(abierto)); $('copiar').textContent = 'Link copiado'; marcarEnviado(abierto); }
@@ -254,6 +284,19 @@ document.querySelectorAll('.solapas button').forEach(b => {
     $(x.dataset.vista).hidden = x !== b;
   });
 });
+$('entrar').onsubmit = e => {
+  e.preventDefault();
+  const m = $('acceso').value.match(/([0-9a-f]{32})\s*$/);
+  if (!m) return avisar('Ese no es el link privado del panel.');
+  clave = m[1];
+  try { localStorage.setItem('raul90-clave', clave); } catch { /* sin memoria */ }
+  avisar('Cargando…');
+  cargar();
+};
+let instalador = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); instalador = e; $('instalar').hidden = false; });
+window.addEventListener('appinstalled', () => { $('instalar').hidden = true; });
+$('instalar').onclick = () => { $('instalar').hidden = true; instalador.prompt(); };
 document.addEventListener('visibilitychange', () => { if (!document.hidden) cargar(); });
 setInterval(() => { if (!document.hidden && clave && C.BACKEND_URL) cargar(); }, 60000);
 cargar();
